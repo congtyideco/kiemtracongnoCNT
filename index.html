@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ứng dụng Kiểm soát Công nợ</title>
+    <title>Ứng dụng Kiểm soát Công nợ - IDECO</title>
     <script src="https://unpkg.com/xlsx/dist/xlsx.full.min.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script> 
     <style>
-        /* CSS được giữ nguyên */
+        /* CSS GỐC GIỮ NGUYÊN */
         :root {
             --primary-color: #2c3e50;
             --secondary-color: #3498db;
@@ -301,6 +301,80 @@
             background: #2980b9;
         }
         
+        /* CSS Mới cho Tab Tháng & Filter */
+        .month-controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            background: #e8f4fd;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #b3d9f7;
+            flex-wrap: wrap;
+        }
+
+        .month-controls .control-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .month-controls label {
+            font-weight: 600;
+            color: var(--primary-color);
+            white-space: nowrap;
+        }
+
+        .month-controls input[type="month"], 
+        .month-controls select {
+            padding: 8px 15px;
+            border: 1px solid #bdc3c7;
+            border-radius: 5px;
+            font-size: 16px;
+            background: white;
+        }
+
+        .filter-btn {
+            background: #8e44ad;
+            color: white;
+            border: none;
+            padding: 9px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .filter-btn:hover {
+            background: #732d91;
+        }
+
+        .badge-drug {
+            background: #e67e22;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .badge-nondrug {
+            background: #7f8c8d;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .dh-code {
+            font-weight: bold;
+            color: #2980b9;
+        }
+
+        /* End CSS mới */
+
         .popup-overlay {
             display: none;
             position: fixed;
@@ -418,7 +492,7 @@
             color: white;
         }
 
-        /* Schedule Popup Styles (Đã thay đổi kích thước) */
+        /* Schedule Popup Styles */
         .schedule-popup-overlay {
             display: none;
             position: fixed;
@@ -434,7 +508,6 @@
         
         .schedule-popup-content {
             background: white;
-            /* Kích thước theo yêu cầu: 1300px x 800px */
             width: 1300px;
             height: 800px; 
             border-radius: 15px;
@@ -491,7 +564,7 @@
         }
         
         .schedule-table-container {
-            overflow-y: auto; /* Thêm thanh cuộn cho từng bảng */
+            overflow-y: auto;
             flex: 1;
             border: 1px solid #ddd;
             border-radius: 5px;
@@ -577,7 +650,6 @@
             .schedule-popup-body {
                 grid-template-columns: 1fr;
             }
-            
             .schedule-table {
                 min-width: 400px;
             }
@@ -587,50 +659,49 @@
             .upload-grid {
                 grid-template-columns: 1fr;
             }
-            
             .popup-content {
                 width: 95%;
                 height: 80%;
             }
-            
             .header-controls {
                 position: static;
                 margin-top: 15px;
                 justify-content: flex-end;
             }
-            
             .schedule-popup-content {
                 width: 98%;
                 height: 95%;
             }
-            
             .schedule-table {
                 min-width: 300px;
                 font-size: 12px;
             }
-            
             .schedule-table th,
             .schedule-table td {
                 padding: 8px 4px;
             }
+            .month-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .export-btn {
+                margin-left: 0 !important;
+                margin-top: 10px;
+            }
         }
 
-        /* Scrollbar styles cho bảng */
         .schedule-table-container::-webkit-scrollbar {
             width: 8px;
             height: 8px;
         }
-        
         .schedule-table-container::-webkit-scrollbar-track {
             background: #f1f1f1;
             border-radius: 4px;
         }
-        
         .schedule-table-container::-webkit-scrollbar-thumb {
             background: #c1c1c1;
             border-radius: 4px;
         }
-        
         .schedule-table-container::-webkit-scrollbar-thumb:hover {
             background: #a8a8a8;
         }
@@ -639,7 +710,7 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>Ứng dụng Kiểm soát Công nợ</h1>
+            <h1>Ứng dụng Kiểm soát Công nợ - IDECO</h1>
             <p>Theo dõi và quản lý công nợ khách hàng hiệu quả - Đồng bộ đa thiết bị</p>
             <div class="header-controls">
                 <button class="update-all-btn" id="update-all-btn">🔄 Cập nhật tất cả</button>
@@ -683,6 +754,7 @@
             <div class="tab-buttons">
                 <button class="tab-button active" data-tab="tab-drugs">Công nợ Thuốc</button>
                 <button class="tab-button" data-tab="tab-non-drugs">Công nợ Không phải Thuốc</button>
+                <button class="tab-button" data-tab="tab-monthly">📅 Tổng hợp theo Tháng</button>
             </div>
             
             <div id="tab-drugs" class="tab-content active">
@@ -704,6 +776,41 @@
                 </div>
                 <div id="non-drugs-table-container"></div>
             </div>
+
+            <div id="tab-monthly" class="tab-content">
+                <div class="tab-header">
+                    <h3>Tổng hợp Công nợ phải thanh toán trong tháng</h3>
+                </div>
+                
+                <div class="month-controls">
+                    <div class="control-group">
+                        <label for="month-picker">Chọn tháng:</label>
+                        <input type="month" id="month-picker">
+                    </div>
+                    
+                    <button id="filter-month-btn" class="filter-btn">🔎 Xem dữ liệu</button>
+                    
+                    <div class="control-group" style="margin-left: 20px; border-left: 1px solid #b3d9f7; padding-left: 20px;">
+                        <label for="type-filter">Lọc Loại hàng:</label>
+                        <select id="type-filter">
+                            <option value="all">Tất cả</option>
+                            <option value="drug">💊 Chỉ Thuốc</option>
+                            <option value="nondrug">📦 Không phải thuốc</option>
+                        </select>
+                    </div>
+
+                    <button class="export-btn" id="export-month" style="margin-left: auto;">
+                        <span>📊</span> Xuất Excel
+                    </button>
+                </div>
+                
+                <div id="monthly-summary" style="margin-bottom: 15px; font-weight: bold; color: #2c3e50;">
+                    </div>
+
+                <div id="monthly-table-container">
+                    <p style="text-align: center; color: #7f8c8d; margin-top: 30px;">Vui lòng chọn tháng và nhấn "Xem dữ liệu"</p>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -715,50 +822,12 @@
             </div>
             <div class="popup-body">
                 <div class="instructions">
-                    <h3>1. Chuẩn bị dữ liệu</h3>
-                    <p>Đảm bảo bạn có 2 file Excel theo đúng định dạng:</p>
-                    
-                    <div class="file-info">
-                        <h4>File Đơn hàng</h4>
-                        <ul class="file-list">
-                            <li>Chứa thông tin các đơn hàng</li>
-                            <li>Có các cột: Mã, Ngày, Khách hàng, Hạn thanh toán, Số tiền nợ, Thuốc?</li>
-                            <li>Định dạng ngày: dd/mm/yyyy hoặc yyyy-mm-dd</li>
-                        </ul>
-                        
-                        <h4>File Công nợ</h4>
-                        <ul class="file-list">
-                            <li>Chứa thông tin công nợ khách hàng</li>
-                            <li>Có các cột: Hóa đơn, Số tiền nợ, Hạn thanh toán</li>
-                            <li>Định dạng ngày: dd/mm/yyyy hoặc yyyy-mm-dd</li>
-                        </ul>
-                    </div>
-                    
-                    <h3>2. Tải lên file</h3>
+                    <h3>1. Xem báo cáo Tháng</h3>
                     <ul>
-                        <li>Nhấp vào "Chọn file Excel đơn hàng" và chọn file đơn hàng</li>
-                        <li>Nhấp vào "Chọn file Excel công nợ" và chọn file công nợ</li>
-                        <li>Dữ liệu sẽ được lưu **tạm thời vào Local Storage**.</li>
-                    </ul>
-                    
-                    <h3>3. LƯU DỮ LIỆU LÊN CLOUD</h3>
-                     <ul>
-                        <li>Nhấn nút **💾 LƯU DỮ LIỆU LÊN CLOUD (FIREBASE)** để đồng bộ dữ liệu giữa các máy.</li>
-                        <li>Nhấn nút **LƯU & PHÂN TÍCH CÔNG NỢ** để lưu và xử lý dữ liệu cùng lúc.</li>
-                    </ul>
-                    
-                    <h3>4. Quản lý công nợ</h3>
-                    <ul>
-                        <li><strong>Đánh dấu đã thanh toán</strong>: Tick vào cột "Đã thanh toán" và nhấn "Cập nhật" (Tự động lưu Cloud)</li>
-                        <li><strong>Cập nhật số ngày quá hạn</strong>: Nhấn nút "Cập nhật tất cả" (Tự động lưu Cloud)</li>
-                        <li><strong>Xóa dữ liệu</strong>: Nhấn "🗑️ Xóa dữ liệu" để xóa toàn bộ dữ liệu trên Firebase</li>
-                    </ul>
-                    
-                    <h3>5. Xuất báo cáo</h3>
-                    <ul>
-                        <li>Nhấp nút "Xuất Excel" ở mỗi tab để tải về file Excel</li>
-                        <li>File Excel sẽ chứa toàn bộ dữ liệu hiển thị trên bảng</li>
-                        <li>Định dạng file: .xlsx</li>
+                         <li>Chọn tab <strong>"📅 Tổng hợp theo Tháng"</strong>.</li>
+                         <li>Chọn tháng cần xem và nhấn nút <strong>"Xem dữ liệu"</strong>.</li>
+                         <li><strong>Lọc dữ liệu:</strong> Sử dụng ô chọn "Lọc Loại hàng" để chỉ xem Thuốc hoặc Không phải thuốc.</li>
+                         <li><strong>Đối chiếu Đơn hàng:</strong> Cột "Mã ĐH" hiển thị bên cạnh Mã HD để dễ dàng đối chiếu.</li>
                     </ul>
                 </div>
             </div>
@@ -774,19 +843,14 @@
             <div class="schedule-popup-body">
                 <div class="schedule-section">
                     <h3>💊 CÔNG NỢ THUỐC</h3>
-                    <div class="summary-info" id="drugs-summary">
-                        Đang tải dữ liệu...
-                    </div>
+                    <div class="summary-info" id="drugs-summary">Đang tải dữ liệu...</div>
                     <div class="schedule-table-container">
                         <div id="schedule-drugs-table"></div>
                     </div>
                 </div>
-                
                 <div class="schedule-section">
                     <h3>📦 CÔNG NỢ KHÔNG PHẢI THUỐC</h3>
-                    <div class="summary-info" id="non-drugs-summary">
-                        Đang tải dữ liệu...
-                    </div>
+                    <div class="summary-info" id="non-drugs-summary">Đang tải dữ liệu...</div>
                     <div class="schedule-table-container">
                         <div id="schedule-non-drugs-table"></div>
                     </div>
@@ -799,7 +863,7 @@
     </div>
 
    <script>
-    // Firebase configuration (Sử dụng cấu hình từ file kiemtracongnoiGEMININ.html)
+    // Firebase configuration
     const firebaseConfig = {
       apiKey: "AIzaSyB2Y6FHuD2U0r6CM1awIee8sOmUgjq57Ck",
       authDomain: "game-162fc.firebaseapp.com",
@@ -811,11 +875,9 @@
       measurementId: "G-BB8ZL0WW2S"
     };
 
-    // Initialize Firebase
     let db = null;
     try {
         const app = firebase.initializeApp(firebaseConfig);
-        // KHỞI TẠO REALTIME DATABASE
         db = firebase.database(); 
         console.log('Realtime Database initialized successfully');
     } catch (error) {
@@ -827,20 +889,15 @@
     let debtData = null;
     let overdueDrugs = [];
     let overdueNonDrugs = [];
+    let monthlyDebts = []; // Mảng chứa dữ liệu cho tab tháng (GỐC)
     
-    // === CẤU HÌNH POPUP TỰ ĐỘNG - ĐƠN GIẢN HÓA ===
     const autoPopupConfig = {
         targetWeekdays: [0, 1, 2, 3, 4, 5, 6], 
-        openTimes: [
-            {hour: 9, minute: 11}, 
-            {hour: 16, minute: 30}
-        ],
+        openTimes: [{hour: 9, minute: 11}, {hour: 16, minute: 30}],
     };
-    // ===========================================
-
     let popupCheckInterval = null; 
     
-    // Định nghĩa các chỉ số cột toàn cục (dựa trên file gốc)
+    // Chỉ số cột
     const invoiceIndex = 3;
     const debtAmountDebtIndex = 5;
     const paymentDueDebtIndex = 6;
@@ -866,67 +923,60 @@
         const closeReportPopup = document.getElementById('close-report-popup');
         const readConfirmBtn = document.getElementById('read-confirm-btn');
         
-        // Export buttons
+        // Export & Monthly buttons
         const exportDrugsBtn = document.getElementById('export-drugs');
         const exportNonDrugsBtn = document.getElementById('export-non-drugs');
         
-        // Tải dữ liệu từ Firebase/Local Storage khi khởi động
+        // THÊM: Các element cho chức năng tháng
+        const monthPicker = document.getElementById('month-picker');
+        const filterMonthBtn = document.getElementById('filter-month-btn');
+        const typeFilter = document.getElementById('type-filter'); // Dropdown lọc
+        const exportMonthBtn = document.getElementById('export-month');
+        
+        // Set tháng mặc định
+        const now = new Date();
+        const monthStr = now.toISOString().slice(0, 7); 
+        monthPicker.value = monthStr;
+
         initializeApp();
 
         // Xử lý sự kiện file upload
         fileOrderInput.addEventListener('change', function(e) {
             const file = e.target.files[0];
-            if (file) {
-                readExcelFile(file, 'order');
-            }
+            if (file) readExcelFile(file, 'order');
         });
         
         fileDebtInput.addEventListener('change', function(e) {
             const file = e.target.files[0];
-            if (file) {
-                readExcelFile(file, 'debt');
-            }
+            if (file) readExcelFile(file, 'debt');
         });
 
-        // Xử lý nút LƯU LÊN CLOUD (FIREBASE)
+        // Xử lý nút LƯU LÊN CLOUD
         saveCloudBtn.addEventListener('click', async function() {
             if (!orderData && !debtData && overdueDrugs.length === 0 && overdueNonDrugs.length === 0) {
                 showStatus('Không có dữ liệu để lưu lên Cloud.', 'info');
                 return;
             }
-            
             this.textContent = 'Đang lưu...';
             this.disabled = true;
-
-            await saveDataToFirebase(true); // Ghi đè tham số 'forceCloudSave'
-
+            await saveDataToFirebase(true);
             this.textContent = '💾 LƯU DỮ LIỆU LÊN CLOUD (FIREBASE)';
             this.disabled = false;
         });
         
-        // Xử lý nút LƯU & PHÂN TÍCH CÔNG NỢ
+        // Xử lý nút PHÂN TÍCH
         analyzeBtn.addEventListener('click', async function() {
             if (!orderData || !debtData) {
                 showStatus('Vui lòng chọn cả hai file Excel để phân tích.', 'error');
                 return;
             }
-
-            // 1. Phân tích dữ liệu (sẽ cập nhật dữ liệu cục bộ)
             analyzeDebt(false); 
-            
-            // 2. Lưu dữ liệu đã phân tích lên Firebase
             await saveDataToFirebase(true);
-
-            // 3. Hiển thị thông báo thành công
             const totalOverdue = overdueDrugs.length + overdueNonDrugs.length;
-            if (totalOverdue === 0) {
-                showStatus('Phân tích và Lưu thành công! Không có công nợ quá hạn.', 'success');
-            } else {
-                showStatus(`Phân tích và Lưu thành công! Đã tìm thấy ${totalOverdue} công nợ quá hạn.`, 'success');
-            }
+            showStatus(totalOverdue === 0 ? 'Phân tích và Lưu thành công! Không có công nợ quá hạn.' : `Phân tích và Lưu thành công! Đã tìm thấy ${totalOverdue} công nợ quá hạn.`, 'success');
         });
         
-        // Xử lý tab
+        // Xử lý tab chuyển đổi
         tabButtons.forEach(button => {
             button.addEventListener('click', function() {
                 const tabId = this.getAttribute('data-tab');
@@ -937,360 +987,272 @@
             });
         });
         
-        // Xử lý popup Hướng dẫn
-        helpBtn.addEventListener('click', function() {
-            helpPopup.style.display = 'flex';
-        });
-        
-        closePopup.addEventListener('click', function() {
-            helpPopup.style.display = 'none';
-        });
-        
-        helpPopup.addEventListener('click', function(e) {
-            if (e.target === helpPopup) {
-                helpPopup.style.display = 'none';
+        // --- XỬ LÝ SỰ KIỆN TAB THÁNG ---
+        filterMonthBtn.addEventListener('click', function() {
+            if (!orderData || !debtData) {
+                showStatus('Vui lòng tải file dữ liệu lên trước.', 'error');
+                return;
             }
+            const selectedMonth = monthPicker.value;
+            if (!selectedMonth) {
+                showStatus('Vui lòng chọn tháng.', 'warning');
+                return;
+            }
+            analyzeMonthlyDebts(selectedMonth);
         });
 
-        // Xử lý popup Báo cáo Công nợ (thủ công)
-        reportBtn.addEventListener('click', function() {
-            showReportPopup();
+        // Sự kiện khi thay đổi bộ lọc loại hàng
+        typeFilter.addEventListener('change', function() {
+            filterAndDisplayMonthlyData();
         });
 
-        // Cho phép đóng popup thủ công bằng nút X
-        closeReportPopup.addEventListener('click', function() {
-            reportPopup.style.display = 'none';
+        exportMonthBtn.addEventListener('click', function() {
+             if (monthlyDebts.length === 0) {
+                showStatus('Chưa có dữ liệu tháng để xuất Excel.', 'error');
+                return;
+            }
+            exportMonthlyToExcel();
         });
+        // ----------------------------------------
 
-        // Xử lý nút "Đã đọc" (chỉ ngăn popup tự động xuất hiện lại)
+        // Popup logic
+        helpBtn.addEventListener('click', () => helpPopup.style.display = 'flex');
+        closePopup.addEventListener('click', () => helpPopup.style.display = 'none');
+        helpPopup.addEventListener('click', (e) => { if (e.target === helpPopup) helpPopup.style.display = 'none'; });
+
+        reportBtn.addEventListener('click', () => showReportPopup());
+        closeReportPopup.addEventListener('click', () => reportPopup.style.display = 'none');
         readConfirmBtn.addEventListener('click', function() {
             reportPopup.style.display = 'none';
-            const currentDate = new Date().toDateString();
-            localStorage.setItem('lastReportRead', currentDate);
-            console.log(`[Popup Auto] Đã đánh dấu "Đã đọc" cho ngày: ${currentDate}. Popup sẽ không tự động xuất hiện nữa.`);
+            localStorage.setItem('lastReportRead', new Date().toDateString());
         });
         
-        // Xử lý xóa dữ liệu
         deleteBtn.addEventListener('click', function() {
-            if (confirm('Bạn có chắc chắn muốn xóa toàn bộ dữ liệu trên Firebase? Thao tác này không thể hoàn tác.')) {
-                deleteAllData();
-            }
+            if (confirm('Bạn có chắc chắn muốn xóa toàn bộ dữ liệu trên Firebase?')) deleteAllData();
         });
         
-        // Xử lý cập nhật tất cả
-        updateAllBtn.addEventListener('click', function() {
-            updateAllOverdueDays();
-        });
+        updateAllBtn.addEventListener('click', () => updateAllOverdueDays());
         
-        // Xử lý export
-        exportDrugsBtn.addEventListener('click', function() {
-            exportToExcel('drugs', 'Cong_no_Thuoc');
-        });
-        
-        exportNonDrugsBtn.addEventListener('click', function() {
-            exportToExcel('non-drugs', 'Cong_no_Khong_phai_Thuoc');
-        });
+        exportDrugsBtn.addEventListener('click', () => exportToExcel('drugs', 'Cong_no_Thuoc'));
+        exportNonDrugsBtn.addEventListener('click', () => exportToExcel('non-drugs', 'Cong_no_Khong_phai_Thuoc'));
 
-        // Hàm khởi tạo ứng dụng - Tải dữ liệu từ Firebase hoặc Local Storage
+        // --- CÁC HÀM CỐT LÕI ---
+
         async function initializeApp() {
             try {
-                // Ưu tiên tải từ Firebase
                 if (db) {
                     const loadedFromFirebase = await loadDataFromFirebase();
-                    if (loadedFromFirebase) {
-                        showStatus('Đã tải dữ liệu mới nhất từ Cloud (Firebase) và ứng dụng sẵn sàng!', 'success');
-                    } else {
-                        // Nếu Firebase không có dữ liệu, thử tải từ Local Storage
-                        loadFromLocalStorage();
-                        showStatus('Chưa có dữ liệu trên Cloud. Đã tải dữ liệu Local (nếu có).', 'info');
-                    }
+                    if (loadedFromFirebase) showStatus('Đã tải dữ liệu mới nhất từ Cloud.', 'success');
+                    else loadFromLocalStorage();
                 } else {
-                    // Nếu không có Firebase (offline), tải từ Local Storage
                     loadFromLocalStorage();
-                    showStatus('Firebase không khả dụng (offline mode). Đã tải dữ liệu Local (nếu có).', 'error');
+                    showStatus('Offline mode. Đã tải dữ liệu Local.', 'info');
                 }
-
-                // Bắt đầu kiểm tra popup sau khi tải dữ liệu
                 startPopupChecker(); 
-
             } catch (error) {
-                console.error('Lỗi khởi tạo ứng dụng:', error);
-                // Dù có lỗi Firebase/tải, vẫn nên thử tải local và chạy tiếp.
+                console.error(error);
                 loadFromLocalStorage();
                 startPopupChecker(); 
-                showStatus('Lỗi khởi tạo ứng dụng. Đã tải dữ liệu Local (nếu có).', 'error');
             }
         }
 
-        // --- REALTIME DATABASE READ LOGIC ---
         async function loadDataFromFirebase() {
-            if (!db) {
-                return false;
-            }
-
+            if (!db) return false;
             try {
-                // SỬ DỤNG RTDB ref().once('value')
                 const snapshot = await db.ref('appData/currentData').once('value');
                 if (snapshot.exists()) {
-                    const data = snapshot.val(); // Lấy dữ liệu từ RTDB
+                    const data = snapshot.val();
                     orderData = data.orderData || null;
                     debtData = data.debtData || null;
                     overdueDrugs = data.overdueDrugs || [];
                     overdueNonDrugs = data.overdueNonDrugs || [];
-                    
-                    // Cập nhật UI
                     updateFileStatusFromData();
-                    
-                    if (overdueDrugs.length > 0 || overdueNonDrugs.length > 0) {
-                        displayResults(overdueDrugs, overdueNonDrugs);
-                    }
-
-                    // Cập nhật Local Storage với dữ liệu Firebase (để dùng cho offline)
-                    const dataToSave = {
-                        orderData: orderData,
-                        debtData: debtData,
-                        overdueDrugs: overdueDrugs,
-                        overdueNonDrugs: overdueNonDrugs,
-                        lastUpdated: new Date().toISOString()
-                    };
-                    localStorage.setItem('congno_data', JSON.stringify(dataToSave));
-                    
-                    console.log('Đã tải dữ liệu từ Realtime Database và cập nhật Local Storage');
-                    return true; // Tải thành công
-                } else {
-                    console.log('Chưa có dữ liệu trên Realtime Database');
-                    return false; // Không có dữ liệu
+                    if (overdueDrugs.length > 0 || overdueNonDrugs.length > 0) displayResults(overdueDrugs, overdueNonDrugs);
+                    localStorage.setItem('congno_data', JSON.stringify({ ...data, lastUpdated: new Date().toISOString() }));
+                    return true;
                 }
-            } catch (error) {
-                console.error('Lỗi khi tải dữ liệu từ Realtime Database:', error);
-                return false; // Tải thất bại
-            }
+                return false;
+            } catch (error) { return false; }
         }
-        // ------------------------------------
 
         function loadFromLocalStorage() {
-            try {
-                const savedData = localStorage.getItem('congno_data');
-                if (savedData) {
-                    const data = JSON.parse(savedData);
-                    orderData = data.orderData || null;
-                    debtData = data.debtData || null;
-                    overdueDrugs = data.overdueDrugs || [];
-                    overdueNonDrugs = data.overdueNonDrugs || [];
-                    
-                    updateFileStatusFromData();
-                    
-                    if (overdueDrugs.length > 0 || overdueNonDrugs.length > 0) {
-                        displayResults(overdueDrugs, overdueNonDrugs);
-                    }
-                    
-                    console.log('Đã tải dữ liệu từ Local Storage');
-                }
-            } catch (error) {
-                console.error('Lỗi khi tải dữ liệu từ Local Storage:', error);
+            const savedData = localStorage.getItem('congno_data');
+            if (savedData) {
+                const data = JSON.parse(savedData);
+                orderData = data.orderData || null;
+                debtData = data.debtData || null;
+                overdueDrugs = data.overdueDrugs || [];
+                overdueNonDrugs = data.overdueNonDrugs || [];
+                updateFileStatusFromData();
+                if (overdueDrugs.length > 0 || overdueNonDrugs.length > 0) displayResults(overdueDrugs, overdueNonDrugs);
             }
         }
 
         function updateFileStatusFromData() {
-            if (orderData) {
-                updateFileStatus('order-file-status', 'File đã tải từ lưu trữ', true);
-            } else {
-                document.getElementById('order-file-status').innerHTML = ''; // Reset nếu không có
-            }
-            if (debtData) {
-                updateFileStatus('debt-file-status', 'File đã tải từ lưu trữ', true);
-            } else {
-                document.getElementById('debt-file-status').innerHTML = ''; // Reset nếu không có
-            }
+            if (orderData) updateFileStatus('order-file-status', 'File đã lưu', true);
+            if (debtData) updateFileStatus('debt-file-status', 'File đã lưu', true);
         }
         
-        // --- REALTIME DATABASE WRITE LOGIC ---
-        async function saveDataToFirebase(forceCloudSave = false) {
-            const dataToSave = {
-                orderData: orderData,
-                debtData: debtData,
-                overdueDrugs: overdueDrugs,
-                overdueNonDrugs: overdueNonDrugs,
-                lastUpdated: new Date().toISOString() // Dùng cho local storage
-            };
-            
-            // 1. Luôn lưu vào Local Storage 
+        window.saveDataToFirebase = async function(forceCloudSave = false) {
+            const dataToSave = { orderData, debtData, overdueDrugs, overdueNonDrugs, lastUpdated: new Date().toISOString() };
             localStorage.setItem('congno_data', JSON.stringify(dataToSave));
-            
-            // 2. Lưu lên Firebase CHỈ KHI được gọi tường minh (forceCloudSave = true)
             if (db && forceCloudSave) {
                 try {
-                    // SỬ DỤNG RTDB ref().set()
                     await db.ref('appData/currentData').set(dataToSave);
-                    showStatus('✅ Dữ liệu đã được LƯU thành công lên Cloud (Firebase).', 'success');
-                    console.log('Dữ liệu đã lưu lên Realtime Database và Local Storage');
-                } catch (error) {
-                    showStatus('❌ LỖI: Không thể lưu dữ liệu lên Cloud. Kiểm tra kết nối và quyền Realtime Database.', 'error');
-                    console.error('Lỗi khi lưu dữ liệu lên Realtime Database:', error);
-                }
-            } else if (db && !forceCloudSave) {
-                 console.log('Lưu cục bộ thành công. Bỏ qua lưu Cloud vì không gọi tường minh.');
+                    showStatus('✅ Dữ liệu đã lưu lên Cloud.', 'success');
+                } catch (error) { showStatus('❌ Lỗi lưu Cloud.', 'error'); }
             }
-             else {
-                console.log('Đã lưu vào Local Storage (offline mode)');
-            }
-        }
+        };
         
         async function deleteAllData() {
-            try {
-                // Xóa từ Local Storage
-                localStorage.removeItem('congno_data');
-                
-                // Xóa từ Firebase nếu có kết nối
-                if (db) {
-                    // SỬ DỤNG RTDB ref().remove()
-                    await db.ref('appData/currentData').remove();
-                    showStatus('Đã xóa toàn bộ dữ liệu trên Cloud và Local Storage.', 'success');
-                } else {
-                    showStatus('Đã xóa dữ liệu Local Storage. Firebase không khả dụng để xóa Cloud.', 'info');
+            localStorage.removeItem('congno_data');
+            if (db) await db.ref('appData/currentData').remove();
+            orderData = null; debtData = null; overdueDrugs = []; overdueNonDrugs = [];
+            document.getElementById('order-file-status').innerHTML = '';
+            document.getElementById('debt-file-status').innerHTML = '';
+            resultsContainer.style.display = 'none';
+            showStatus('Đã xóa dữ liệu.', 'success');
+        }
+
+        // --- LOGIC PHÂN TÍCH THEO THÁNG ---
+        function analyzeMonthlyDebts(selectedMonthStr) {
+            const [yearStr, monthStr] = selectedMonthStr.split('-');
+            const targetYear = parseInt(yearStr);
+            const targetMonth = parseInt(monthStr) - 1; 
+
+            monthlyDebts = []; // Reset dữ liệu GỐC
+
+            const orderHeaders = orderData[0];
+            const orderCodeIndex = orderHeaders.indexOf('Mã');
+            const customerNameIndex = orderHeaders.indexOf('Khách hàng');
+            const paymentDueOrderIndex = orderHeaders.indexOf('Hạn thanh toán');
+            const isDrugIndex = orderHeaders.indexOf('Thuốc?');
+            const debtAmountOrderIndex = orderHeaders.indexOf('Số tiền nợ');
+
+            const connectionMap = createConnectionMap(orderData, debtData, paymentDueOrderIndex, orderCodeIndex);
+
+            for (let i = 2; i < debtData.length; i++) {
+                const debtRow = debtData[i];
+                if (!debtRow || debtRow.length <= paymentDueDebtIndex || !debtRow[paymentDueDebtIndex]) continue;
+
+                const paymentDueStr = debtRow[paymentDueDebtIndex];
+                const paymentDueDate = parseDate(paymentDueStr);
+
+                if (!paymentDueDate || isNaN(paymentDueDate.getTime())) continue;
+
+                if (paymentDueDate.getFullYear() === targetYear && paymentDueDate.getMonth() === targetMonth) {
+                    
+                    const invoice = debtRow[invoiceIndex];
+                    const orderCode = connectionMap.get(invoice);
+                    let matchingOrder = null;
+                    if (orderCode) matchingOrder = findOrderByCode(orderData, orderCode, orderCodeIndex);
+
+                    let customerName = 'Không tìm thấy';
+                    let isDrug = false;
+                    let debtAmount = debtRow[debtAmountDebtIndex] || 0;
+
+                    if (matchingOrder) {
+                        customerName = matchingOrder[customerNameIndex] || customerName;
+                        const isDrugRaw = matchingOrder[isDrugIndex];
+                        debtAmount = debtRow[debtAmountDebtIndex] || matchingOrder[debtAmountOrderIndex] || 0;
+                        isDrug = (isDrugRaw === true || isDrugRaw === 'true' || isDrugRaw === 1);
+                    }
+
+                    const today = new Date(); today.setHours(0,0,0,0); paymentDueDate.setHours(0,0,0,0);
+                    let status = "Trong hạn";
+                    if (today > paymentDueDate) status = "Quá hạn";
+
+                    monthlyDebts.push({
+                        invoice: invoice,
+                        orderCode: orderCode, // Lấy mã ĐH
+                        customerName: customerName,
+                        paymentDue: formatDate(paymentDueDate),
+                        debtAmount: debtAmount,
+                        formattedAmount: formatCurrency(debtAmount),
+                        isDrug: isDrug,
+                        status: status,
+                        rawDate: paymentDueDate
+                    });
                 }
-                
-                orderData = null;
-                debtData = null;
-                overdueDrugs = [];
-                overdueNonDrugs = [];
-                
-                // Reset UI
-                document.getElementById('order-file-status').innerHTML = '';
-                document.getElementById('debt-file-status').innerHTML = '';
-                document.getElementById('file-order').value = '';
-                document.getElementById('file-debt').value = '';
-                resultsContainer.style.display = 'none';
-                
-            } catch (error) {
-                console.error('Lỗi khi xóa dữ liệu:', error);
-                showStatus('Lỗi khi xóa dữ liệu.', 'error');
-            }
-        }
-        // ------------------------------------
-
-        // --- Logic Popup Tự động (Giữ nguyên) ---
-        function startPopupChecker() {
-            if (popupCheckInterval) {
-                clearInterval(popupCheckInterval);
             }
 
-            checkAutoPopup(); 
-            
-            popupCheckInterval = setInterval(() => {
-                checkAutoPopup();
-            }, 60000); 
-            
-            console.log(`[Popup Auto] Bộ kiểm tra popup đã khởi động.`);
+            monthlyDebts.sort((a, b) => a.rawDate - b.rawDate);
+            // Sau khi phân tích xong, gọi hàm lọc để hiển thị
+            filterAndDisplayMonthlyData();
         }
 
-        function checkAutoPopup() {
-            const now = new Date();
-            const currentDay = now.getDay(); 
-            const currentHour = now.getHours();
-            const currentMinute = now.getMinutes();
-            const currentDateStr = now.toDateString();
-            const currentTimeStr = `${String(currentHour).padStart(2, '0')}:${String(currentMinute).padStart(2, '0')}`;
+        // HÀM LỌC DỮ LIỆU VÀ HIỂN THỊ (MỚI)
+        function filterAndDisplayMonthlyData() {
+            const filterType = document.getElementById('type-filter').value;
+            let filteredData = [];
 
-            const lastRead = localStorage.getItem('lastReportRead');
-            if (lastRead === currentDateStr) {
-                return; 
+            if (filterType === 'all') {
+                filteredData = monthlyDebts;
+            } else if (filterType === 'drug') {
+                filteredData = monthlyDebts.filter(item => item.isDrug);
+            } else if (filterType === 'nondrug') {
+                filteredData = monthlyDebts.filter(item => !item.isDrug);
             }
 
-            if (!autoPopupConfig.targetWeekdays.includes(currentDay)) {
+            displayMonthlyTable(filteredData);
+        }
+
+        function displayMonthlyTable(dataToDisplay) {
+            const container = document.getElementById('monthly-table-container');
+            const summaryDiv = document.getElementById('monthly-summary');
+            const monthVal = document.getElementById('month-picker').value;
+
+            if (dataToDisplay.length === 0) {
+                container.innerHTML = `<div style="text-align: center; padding: 20px;">Không tìm thấy dữ liệu phù hợp trong tháng ${monthVal}</div>`;
+                summaryDiv.innerHTML = '';
                 return;
             }
 
-            const isTargetTime = autoPopupConfig.openTimes.some(time => 
-                time.hour === currentHour && time.minute === currentMinute
-            );
+            let totalAmount = 0;
+            dataToDisplay.forEach(item => {
+                const val = parseFloat(String(item.debtAmount).replace(/[^\d.]/g, ''));
+                if (!isNaN(val)) totalAmount += val;
+            });
 
-            if (isTargetTime) {
-                showReportPopup();
-            }
-        }
-
-        function showReportPopup() {
-            if ((overdueDrugs.length === 0 && overdueNonDrugs.length === 0) && orderData && debtData) {
-                analyzeDebt(false); 
-            }
-            
-            loadReportData();
-            reportPopup.style.display = 'flex';
-            console.log(`[Popup Auto] Popup Báo cáo Công nợ đã hiển thị.`);
-        }
-
-        function loadReportData() {
-            displayScheduleTable('schedule-drugs-table', overdueDrugs, 'drugs');
-            displayScheduleTable('schedule-non-drugs-table', overdueNonDrugs, 'non-drugs');
-            updateSummaryInfo();
-        }
-
-        function updateSummaryInfo() {
-            const drugsSummary = document.getElementById('drugs-summary');
-            const nonDrugsSummary = document.getElementById('non-drugs-summary');
-            
-            const totalDrugs = overdueDrugs.length;
-            const paidDrugs = overdueDrugs.filter(item => item.isPaid).length;
-            const overdueDrugsCount = totalDrugs - paidDrugs;
-            
-            const totalNonDrugs = overdueNonDrugs.length;
-            const paidNonDrugs = overdueNonDrugs.filter(item => item.isPaid).length;
-            const overdueNonDrugsCount = totalNonDrugs - paidNonDrugs;
-            
-            drugsSummary.innerHTML = `📊 Tổng: ${totalDrugs} công nợ | ✅ Đã thanh toán: ${paidDrugs} | ⚠️ Còn nợ: ${overdueDrugsCount}`;
-            nonDrugsSummary.innerHTML = `📊 Tổng: ${totalNonDrugs} công nợ | ✅ Đã thanh toán: ${paidNonDrugs} | ⚠️ Còn nợ: ${overdueNonDrugsCount}`;
-        }
-
-        function displayScheduleTable(containerId, data, type) {
-            const container = document.getElementById(containerId);
-            
-            if (data.length === 0) {
-                container.innerHTML = `
-                    <div style="text-align: center; padding: 40px; color: #666;">
-                        <h3>🎉 KHÔNG CÓ CÔNG NỢ NÀO</h3>
-                        <p>Không có công nợ ${type === 'drugs' ? 'thuốc' : 'không phải thuốc'} nào quá hạn.</p>
-                    </div>
-                `;
-                return;
-            }
+            summaryDiv.innerHTML = `
+                <span>Số lượng: ${dataToDisplay.length}</span> | 
+                <span>Tổng giá trị: <span style="color: #c0392b; font-size: 1.2em;">${new Intl.NumberFormat('vi-VN').format(totalAmount)} VNĐ</span></span>
+            `;
 
             let html = `
-                <table class="schedule-table">
+                <table>
                     <thead>
                         <tr>
                             <th>STT</th>
-                            <th>MÃ HD</th>
-                            <th>MÃ ĐH</th>
-                            <th>KHÁCH HÀNG</th>
-                            <th>NGÀY THANH TOÁN</th>
-                            <th>SỐ TIỀN NỢ</th>
-                            <th>NGÀY QUÁ HẠN</th>
-                            <th>TRẠNG THÁI</th>
+                            <th>Ngày thanh toán</th>
+                            <th>Mã ĐH (DH)</th>
+                            <th>Mã Hóa Đơn</th>
+                            <th>Khách hàng</th>
+                            <th>Loại</th>
+                            <th>Số tiền</th>
+                            <th>Trạng thái</th>
                         </tr>
                     </thead>
                     <tbody>
             `;
 
-            data.forEach((item, index) => {
-                const status = item.isPaid ? 
-                    '<span style="color: #27ae60; font-weight: bold;">✅ ĐÃ THANH TOÁN</span>' : 
-                    '<span style="color: #e74c3c; font-weight: bold;">❌ CHƯA THANH TOÁN</span>';
+            dataToDisplay.forEach((item, index) => {
+                const typeBadge = item.isDrug 
+                    ? '<span class="badge-drug">Thuốc</span>' 
+                    : '<span class="badge-nondrug">Khác</span>';
                 
+                const statusColor = item.status === "Quá hạn" ? "red" : "green";
+
                 html += `
-                    <tr class="${item.isPaid ? 'paid-row' : ''}">
+                    <tr>
                         <td>${index + 1}</td>
-                        <td><strong>${item.invoice || 'N/A'}</strong></td>
-                        <td><strong>${item.orderCode || 'N/A'}</strong></td>
-                        <td>${item.customerName || 'N/A'}</td>
-                        <td>${item.paymentDue || 'N/A'}</td>
-                        <td style="text-align: right; font-weight: bold;">${item.debtAmount || '0'}</td>
-                        <td style="text-align: center;">
-                            <span style="background: ${item.daysOverdue > 30 ? '#e74c3c' : item.daysOverdue > 15 ? '#f39c12' : '#f1c40f'}; color: white; padding: 2px 8px; border-radius: 10px; font-weight: bold;">
-                                ${item.daysOverdue || '0'} ngày
-                            </span>
-                        </td>
-                        <td>${status}</td>
+                        <td>${item.paymentDue}</td>
+                        <td class="dh-code">${item.orderCode || ''}</td>
+                        <td><strong>${item.invoice || ''}</strong></td>
+                        <td>${item.customerName}</td>
+                        <td style="text-align: center;">${typeBadge}</td>
+                        <td style="text-align: right; font-weight: bold;">${item.formattedAmount}</td>
+                        <td style="color: ${statusColor}; font-weight: bold;">${item.status}</td>
                     </tr>
                 `;
             });
@@ -1298,77 +1260,80 @@
             html += `</tbody></table>`;
             container.innerHTML = html;
         }
-        // --- Hết Logic Popup Tự động ---
-        
-        // Hàm đọc file Excel
+
+        function exportMonthlyToExcel() {
+            // Lấy dữ liệu ĐÃ LỌC để xuất Excel
+            const filterType = document.getElementById('type-filter').value;
+            let dataToExport = [];
+             if (filterType === 'all') {
+                dataToExport = monthlyDebts;
+            } else if (filterType === 'drug') {
+                dataToExport = monthlyDebts.filter(item => item.isDrug);
+            } else if (filterType === 'nondrug') {
+                dataToExport = monthlyDebts.filter(item => !item.isDrug);
+            }
+
+            const monthVal = document.getElementById('month-picker').value;
+            const excelData = [
+                ['BÁO CÁO CÔNG NỢ THÁNG ' + monthVal + (filterType === 'drug' ? ' (THUỐC)' : (filterType === 'nondrug' ? ' (KHÔNG PHẢI THUỐC)' : ' (TỔNG HỢP)'))],
+                ['STT', 'Ngày thanh toán', 'Mã ĐH', 'Mã Hóa Đơn', 'Khách hàng', 'Loại hàng', 'Số tiền', 'Trạng thái']
+            ];
+
+            dataToExport.forEach((item, index) => {
+                excelData.push([
+                    index + 1,
+                    item.paymentDue,
+                    item.orderCode,
+                    item.invoice,
+                    item.customerName,
+                    item.isDrug ? 'Thuốc' : 'Khác',
+                    item.debtAmount, 
+                    item.status
+                ]);
+            });
+
+            const ws = XLSX.utils.aoa_to_sheet(excelData);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Thang_' + monthVal);
+            XLSX.writeFile(wb, `BaoCao_CongNo_${filterType}_${monthVal}.xlsx`);
+        }
+        // -------------------------------------------
+
         function readExcelFile(file, type) {
             const reader = new FileReader();
-            
             reader.onload = function(e) {
                 try {
                     const data = new Uint8Array(e.target.result);
                     const workbook = XLSX.read(data, { type: 'array' });
-                    const firstSheetName = workbook.SheetNames[0];
-                    const worksheet = workbook.Sheets[firstSheetName];
-                    const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+                    const jsonData = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]], { header: 1 });
                     
-                    if (type === 'order') {
-                        orderData = jsonData;
-                        updateFileStatus('order-file-status', file.name, true);
-                    } else if (type === 'debt') {
-                        debtData = jsonData;
-                        updateFileStatus('debt-file-status', file.name, true);
-                    }
+                    if (type === 'order') { orderData = jsonData; updateFileStatus('order-file-status', file.name, true); }
+                    else if (type === 'debt') { debtData = jsonData; updateFileStatus('debt-file-status', file.name, true); }
                     
-                    // CHỈ LƯU VÀO LOCAL STORAGE KHI UPLOAD FILE
                     saveDataToFirebase(false); 
-                    showStatus('File đã được tải lên và lưu vào Local Storage thành công. Nhấn "LƯU DỮ LIỆU LÊN CLOUD" để đồng bộ.', 'info');
-                } catch (error) {
-                    showStatus('Lỗi khi đọc file: ' + error.message, 'error');
-                }
+                    showStatus('File đã tải lên Local Storage. Nhấn "LƯU LÊN CLOUD" để đồng bộ.', 'info');
+                } catch (error) { showStatus('Lỗi đọc file: ' + error.message, 'error'); }
             };
-            
-            reader.onerror = function() {
-                showStatus('Lỗi khi đọc file.', 'error');
-            };
-            
             reader.readAsArrayBuffer(file);
         }
         
         function updateFileStatus(elementId, fileName, isUploaded) {
             const element = document.getElementById(elementId);
-            const statusClass = isUploaded ? 'uploaded' : 'pending';
-            const statusText = isUploaded ? 'Đã tải lên' : 'Đang chờ';
-            
-            element.innerHTML = `
-                <div style="margin-top: 10px;">
-                    <strong>File:</strong> ${fileName}
-                    <span class="file-status ${statusClass}">${statusText}</span>
-                </div>
-            `;
+            element.innerHTML = `<div style="margin-top: 10px;"><strong>File:</strong> ${fileName} <span class="file-status ${isUploaded ? 'uploaded' : 'pending'}">${isUploaded ? 'Đã tải lên' : 'Đang chờ'}</span></div>`;
         }
         
         function showStatus(message, type) {
             statusMessage.textContent = message;
             statusMessage.className = `status ${type}`;
             statusMessage.style.display = 'block';
-            
-            setTimeout(() => {
-                statusMessage.style.display = 'none';
-            }, 5000);
+            setTimeout(() => statusMessage.style.display = 'none', 5000);
         }
         
-        // Thêm tham số `showStatusMessage` để kiểm soát hiển thị thông báo
         function analyzeDebt(showStatusMessage = true) {
             try {
-                const currentDate = new Date();
-                currentDate.setHours(0, 0, 0, 0);
+                const currentDate = new Date(); currentDate.setHours(0, 0, 0, 0);
+                overdueDrugs = []; overdueNonDrugs = [];
                 
-                // Reset data
-                overdueDrugs = [];
-                overdueNonDrugs = [];
-                
-                // Lấy chỉ số cột từ file đơn hàng
                 const orderHeaders = orderData[0];
                 const orderCodeIndex = orderHeaders.indexOf('Mã');
                 const customerNameIndex = orderHeaders.indexOf('Khách hàng');
@@ -1376,232 +1341,119 @@
                 const isDrugIndex = orderHeaders.indexOf('Thuốc?');
                 const debtAmountOrderIndex = orderHeaders.indexOf('Số tiền nợ');
                 
-                // Tạo map kết nối
-                const connectionMap = createConnectionMap(
-                    orderData, 
-                    debtData, 
-                    paymentDueOrderIndex, 
-                    orderCodeIndex
-                );
+                const connectionMap = createConnectionMap(orderData, debtData, paymentDueOrderIndex, orderCodeIndex);
                 
-                // Duyệt qua file công nợ
                 for (let i = 2; i < debtData.length; i++) {
                     const debtRow = debtData[i];
-                    
-                    if (!debtRow || debtRow.length <= paymentDueDebtIndex || !debtRow[paymentDueDebtIndex]) {
-                        continue;
-                    }
+                    if (!debtRow || debtRow.length <= paymentDueDebtIndex || !debtRow[paymentDueDebtIndex]) continue;
                     
                     const invoice = debtRow[invoiceIndex];
-                    const paymentDueStr = debtRow[paymentDueDebtIndex];
-                    const debtAmount = debtRow[debtAmountDebtIndex];
-                    
-                    const paymentDueDate = parseDate(paymentDueStr);
-                    
-                    if (!paymentDueDate || isNaN(paymentDueDate.getTime())) {
-                        continue;
-                    }
-                    
+                    const paymentDueDate = parseDate(debtRow[paymentDueDebtIndex]);
+                    if (!paymentDueDate || isNaN(paymentDueDate.getTime())) continue;
                     paymentDueDate.setHours(0, 0, 0, 0);
                     
-                    // Kiểm tra quá hạn
                     const oneDayMs = 24 * 60 * 60 * 1000;
-                    const comparisonDate = new Date(paymentDueDate.getTime() + oneDayMs);
-                    
-                    if (currentDate > comparisonDate) {
-                        // Tìm đơn hàng tương ứng
+                    if (currentDate > new Date(paymentDueDate.getTime() + oneDayMs)) {
                         const orderCode = connectionMap.get(invoice);
-                        let matchingOrder = null;
-                        
                         if (orderCode) {
-                            matchingOrder = findOrderByCode(orderData, orderCode, orderCodeIndex);
-                        }
-                        
-                        if (matchingOrder) {
-                            const customerName = matchingOrder[customerNameIndex];
-                            const isDrug = matchingOrder[isDrugIndex];
-                            const orderDebtAmount = matchingOrder[debtAmountOrderIndex];
-                            
-                            const daysOverdue = Math.floor((currentDate - paymentDueDate) / oneDayMs);
-                            
-                            const overdueItem = {
-                                id: generateId(),
-                                orderCode: orderCode,
-                                customerName: customerName,
-                                invoice: invoice,
-                                paymentDue: formatDate(paymentDueDate),
-                                originalDebtAmount: debtAmount || orderDebtAmount, // Lưu trữ số tiền gốc
-                                debtAmount: formatCurrency(debtAmount || orderDebtAmount), // Lưu trữ số tiền đã format
-                                daysOverdue: daysOverdue,
-                                isPaid: false,
-                                originalPaymentDue: paymentDueDate.getTime()
-                            };
-                            
-                            // Kiểm tra "Thuốc?"
-                            const isDrugValue = typeof isDrug === 'string' ? isDrug.toLowerCase() : isDrug;
-
-                            if (isDrugValue === true || isDrugValue === 'true' || isDrugValue === 1) {
-                                overdueDrugs.push(overdueItem);
-                            } else {
-                                overdueNonDrugs.push(overdueItem);
+                            const matchingOrder = findOrderByCode(orderData, orderCode, orderCodeIndex);
+                            if (matchingOrder) {
+                                const isDrugValue = matchingOrder[isDrugIndex];
+                                const item = {
+                                    id: generateId(),
+                                    orderCode: orderCode,
+                                    customerName: matchingOrder[customerNameIndex],
+                                    invoice: invoice,
+                                    paymentDue: formatDate(paymentDueDate),
+                                    originalDebtAmount: debtRow[debtAmountDebtIndex] || matchingOrder[debtAmountOrderIndex],
+                                    debtAmount: formatCurrency(debtRow[debtAmountDebtIndex] || matchingOrder[debtAmountOrderIndex]),
+                                    daysOverdue: Math.floor((currentDate - paymentDueDate) / oneDayMs),
+                                    isPaid: false,
+                                    originalPaymentDue: paymentDueDate.getTime()
+                                };
+                                
+                                if (isDrugValue === true || isDrugValue === 'true' || isDrugValue === 1) overdueDrugs.push(item);
+                                else overdueNonDrugs.push(item);
                             }
                         }
                     }
                 }
-                
-                // Lưu dữ liệu vào Local Storage (việc lưu lên Firebase sẽ do analyzeBtn xử lý)
                 saveDataToFirebase(false); 
                 displayResults(overdueDrugs, overdueNonDrugs);
-                
-                if (showStatusMessage) {
-                    const totalOverdue = overdueDrugs.length + overdueNonDrugs.length;
-                    if (totalOverdue === 0) {
-                        showStatus('Phân tích hoàn tất. Không có công nợ nào quá hạn thanh toán.', 'success');
-                    } else {
-                        showStatus(`Phân tích hoàn tất. Đã tìm thấy ${totalOverdue} công nợ quá hạn.`, 'success');
-                    }
-                }
-                
-            } catch (error) {
-                console.error('Lỗi khi phân tích công nợ:', error);
-                if (showStatusMessage) {
-                    showStatus('Đã xảy ra lỗi khi phân tích dữ liệu: ' + error.message, 'error');
-                }
-            }
+            } catch (error) { console.error(error); }
         }
         
-        function generateId() {
-            return Date.now().toString(36) + Math.random().toString(36).substr(2);
-        }
+        function generateId() { return Date.now().toString(36) + Math.random().toString(36).substr(2); }
         
         function createConnectionMap(orderData, debtData, paymentDueOrderIndex, orderCodeIndex) {
-            const connectionMap = new Map();
-            const usedOrders = new Set();
-            
+            const connectionMap = new Map(); const usedOrders = new Set();
             for (let i = 2; i < debtData.length; i++) {
                 const debtRow = debtData[i];
-                if (!debtRow || debtRow.length <= paymentDueDebtIndex || !debtRow[paymentDueDebtIndex]) {
-                    continue;
-                }
-                
+                if (!debtRow || debtRow.length <= paymentDueDebtIndex || !debtRow[paymentDueDebtIndex]) continue;
                 const invoice = debtRow[invoiceIndex];
-                const paymentDueDebtStr = debtRow[paymentDueDebtIndex];
-                const paymentDueDebtDate = parseDate(paymentDueDebtStr);
-                
-                if (!paymentDueDebtDate || isNaN(paymentDueDebtDate.getTime())) {
-                    continue;
-                }
-                
+                const paymentDueDebtDate = parseDate(debtRow[paymentDueDebtIndex]);
+                if (!paymentDueDebtDate) continue;
                 paymentDueDebtDate.setHours(0, 0, 0, 0);
                 
                 let bestMatch = null;
-                
                 for (let j = 1; j < orderData.length; j++) {
                     const orderRow = orderData[j];
-                    if (!orderRow || orderRow.length <= paymentDueOrderIndex || !orderRow[paymentDueOrderIndex]) {
-                        continue;
-                    }
-                    
+                    if (!orderRow || orderRow.length <= paymentDueOrderIndex || !orderRow[paymentDueOrderIndex]) continue;
                     const orderCode = orderRow[orderCodeIndex];
-                    const paymentDueOrderStr = orderRow[paymentDueOrderIndex];
-                    const paymentDueOrderDate = parseDate(paymentDueOrderStr);
-                    
-                    if (!paymentDueOrderDate || isNaN(paymentDueOrderDate.getTime())) {
-                        continue;
-                    }
-                    
+                    const paymentDueOrderDate = parseDate(orderRow[paymentDueOrderIndex]);
+                    if (!paymentDueOrderDate) continue;
                     paymentDueOrderDate.setHours(0, 0, 0, 0);
                     
                     if (paymentDueDebtDate.getTime() === paymentDueOrderDate.getTime() && !usedOrders.has(orderCode)) {
-                        bestMatch = orderCode;
-                        break;
+                        bestMatch = orderCode; break;
                     }
                 }
-                
-                if (bestMatch) {
-                    connectionMap.set(invoice, bestMatch);
-                    usedOrders.add(bestMatch);
-                }
+                if (bestMatch) { connectionMap.set(invoice, bestMatch); usedOrders.add(bestMatch); }
             }
-            
             return connectionMap;
         }
         
         function findOrderByCode(orderData, orderCode, orderCodeIndex) {
             for (let i = 1; i < orderData.length; i++) {
-                const orderRow = orderData[i];
-                if (orderRow && orderRow[orderCodeIndex] === orderCode) {
-                    return orderRow;
-                }
+                if (orderData[i] && orderData[i][orderCodeIndex] === orderCode) return orderData[i];
             }
             return null;
         }
         
         function parseDate(dateStr) {
             if (!dateStr) return null;
-            
-            if (typeof dateStr === 'number') {
-                return excelDateToJSDate(dateStr);
-            }
-            
+            if (typeof dateStr === 'number') return excelDateToJSDate(dateStr);
             const str = dateStr.toString().trim();
-            const formats = [
-                /(\d{1,2})\/(\d{1,2})\/(\d{4})/,
-                /(\d{4})-(\d{1,2})-(\d{1,2})/,
-                /(\d{1,2})-(\d{1,2})-(\d{4})/,
-                /(\d{4})\/(\d{1,2})\/(\d{1,2})/
-            ];
-            
+            const formats = [/(\d{1,2})\/(\d{1,2})\/(\d{4})/, /(\d{4})-(\d{1,2})-(\d{1,2})/, /(\d{1,2})-(\d{1,2})-(\d{4})/, /(\d{4})\/(\d{1,2})\/(\d{1,2})/];
             for (const format of formats) {
                 const match = str.match(format);
                 if (match) {
-                    if (format === formats[0]) {
-                        // dd/mm/yyyy
-                        return new Date(parseInt(match[3]), parseInt(match[2]) - 1, parseInt(match[1]));
-                    } else if (format === formats[1]) {
-                        // yyyy-mm-dd (iso)
-                        return new Date(parseInt(match[1]), parseInt(match[2]) - 1, parseInt(match[3]));
-                    } else if (format === formats[2]) {
-                        // dd-mm-yyyy
-                        return new Date(parseInt(match[3]), parseInt(match[2]) - 1, parseInt(match[1]));
-                    } else if (format === formats[3]) {
-                        // yyyy/mm/dd
-                        return new Date(parseInt(match[1]), parseInt(match[2]) - 1, parseInt(match[3]));
-                    }
+                    if (format === formats[0]) return new Date(parseInt(match[3]), parseInt(match[2]) - 1, parseInt(match[1]));
+                    if (format === formats[1]) return new Date(parseInt(match[1]), parseInt(match[2]) - 1, parseInt(match[3]));
+                    if (format === formats[2]) return new Date(parseInt(match[3]), parseInt(match[2]) - 1, parseInt(match[1]));
+                    if (format === formats[3]) return new Date(parseInt(match[1]), parseInt(match[2]) - 1, parseInt(match[3]));
                 }
             }
-            
-            const date = new Date(str);
-            return isNaN(date.getTime()) ? null : date;
+            const date = new Date(str); return isNaN(date.getTime()) ? null : date;
         }
         
         function excelDateToJSDate(serial) {
             const utc_days = Math.floor(serial - 25569);
             const utc_value = utc_days * 86400;
             const date_info = new Date(utc_value * 1000);
-            
             const fractional_day = serial - Math.floor(serial) + 0.0000001;
             let total_seconds = Math.floor(86400 * fractional_day);
-            
-            const seconds = total_seconds % 60;
-            total_seconds -= seconds;
-            
+            const seconds = total_seconds % 60; total_seconds -= seconds;
             const hours = Math.floor(total_seconds / (60 * 60));
             const minutes = Math.floor(total_seconds / 60) % 60;
-            
             return new Date(date_info.getFullYear(), date_info.getMonth(), date_info.getDate(), hours, minutes, seconds);
         }
         
-        function formatDate(date) {
-            return date.toLocaleDateString('vi-VN');
-        }
-        
+        function formatDate(date) { return date.toLocaleDateString('vi-VN'); }
         function formatCurrency(amount) {
             if (amount === undefined || amount === null || isNaN(amount)) return '0';
-            const numericAmount = parseFloat(String(amount).toString().replace(/[^\d.]/g, ''));
-            if (isNaN(numericAmount)) return '0';
-            
-            return new Intl.NumberFormat('vi-VN').format(numericAmount);
+            const numericAmount = parseFloat(String(amount).replace(/[^\d.]/g, ''));
+            return isNaN(numericAmount) ? '0' : new Intl.NumberFormat('vi-VN').format(numericAmount);
         }
         
         function displayResults(drugs, nonDrugs) {
@@ -1612,212 +1464,92 @@
         
         function displayTable(containerId, data, type) {
             const container = document.getElementById(containerId);
-            
             if (data.length === 0) {
-                container.innerHTML = `<p>Không có công nợ ${type === 'drugs' ? 'thuốc' : 'không phải thuốc'} nào quá hạn.</p>`;
-                return;
+                container.innerHTML = `<p>Không có công nợ ${type === 'drugs' ? 'thuốc' : 'không phải thuốc'} nào quá hạn.</p>`; return;
             }
-            
-            let html = `
-                <table>
-                    <thead>
-                        <tr>
-                            <th>STT</th>
-                            <th>Mã HD</th>
-                            <th>Mã DH</th>
-                            <th>Tên khách hàng</th>
-                            <th>Ngày thanh toán</th>
-                            <th>Số tiền nợ</th>
-                            <th>Số ngày quá hạn</th>
-                            <th class="checkbox-cell">Đã thanh toán</th>
-                            <th>Thao tác</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-            `;
-            
+            let html = `<table><thead><tr><th>STT</th><th>Mã HD</th><th>Mã DH</th><th>Tên khách hàng</th><th>Ngày thanh toán</th><th>Số tiền nợ</th><th>Số ngày quá hạn</th><th class="checkbox-cell">Đã thanh toán</th><th>Thao tác</th></tr></thead><tbody>`;
             data.forEach((item, index) => {
                 const rowClass = item.isPaid ? 'paid-row' : 'overdue';
-                html += `
-                    <tr class="${rowClass}" id="row-${item.id}">
-                        <td>${index + 1}</td>
-                        <td>${item.invoice || 'N/A'}</td>
-                        <td>${item.orderCode || 'N/A'}</td>
-                        <td>${item.customerName || 'N/A'}</td>
-                        <td>${item.paymentDue || 'N/A'}</td>
-                        <td>${item.debtAmount || 'N/A'}</td>
-                        <td>${item.daysOverdue || 'N/A'}</td>
-                        <td class="checkbox-cell">
-                            <input type="checkbox" ${item.isPaid ? 'checked' : ''} 
-                                   onchange="togglePaidStatus('${item.id}', this.checked, '${type}')">
-                        </td>
-                        <td>
-                            <button class="update-btn" onclick="updateRow('${item.id}', '${type}')">Cập nhật</button>
-                        </td>
-                    </tr>
-                `;
+                html += `<tr class="${rowClass}" id="row-${item.id}"><td>${index + 1}</td><td>${item.invoice || 'N/A'}</td><td>${item.orderCode || 'N/A'}</td><td>${item.customerName || 'N/A'}</td><td>${item.paymentDue || 'N/A'}</td><td>${item.debtAmount || 'N/A'}</td><td>${item.daysOverdue || 'N/A'}</td><td class="checkbox-cell"><input type="checkbox" ${item.isPaid ? 'checked' : ''} onchange="togglePaidStatus('${item.id}', this.checked, '${type}')"></td><td><button class="update-btn" onclick="updateRow('${item.id}', '${type}')">Cập nhật</button></td></tr>`;
             });
-            
-            html += `
-                    </tbody>
-                </table>
-                <p><strong>Tổng số: ${data.length} công nợ ${type === 'drugs' ? 'thuốc' : 'không phải thuốc'}</strong></p>
-            `;
-            
+            html += `</tbody></table><p><strong>Tổng số: ${data.length} công nợ ${type === 'drugs' ? 'thuốc' : 'không phải thuốc'}</strong></p>`;
             container.innerHTML = html;
         }
         
         function updateAllOverdueDays() {
-            const currentDate = new Date();
-            currentDate.setHours(0, 0, 0, 0);
-            const oneDayMs = 24 * 60 * 60 * 1000;
-            
-            let updated = false;
-            
-            // Cập nhật cho công nợ thuốc
-            overdueDrugs.forEach(item => {
+            const currentDate = new Date(); currentDate.setHours(0, 0, 0, 0); const oneDayMs = 24 * 60 * 60 * 1000; let updated = false;
+            [...overdueDrugs, ...overdueNonDrugs].forEach(item => {
                 if (!item.isPaid && item.originalPaymentDue) {
-                    const paymentDueDate = new Date(item.originalPaymentDue);
-                    const newDaysOverdue = Math.floor((currentDate - paymentDueDate) / oneDayMs);
-                    if (newDaysOverdue !== item.daysOverdue) {
-                        item.daysOverdue = newDaysOverdue;
-                        updated = true;
-                        item.debtAmount = formatCurrency(item.originalDebtAmount);
-                    }
+                    const newDaysOverdue = Math.floor((currentDate - new Date(item.originalPaymentDue)) / oneDayMs);
+                    if (newDaysOverdue !== item.daysOverdue) { item.daysOverdue = newDaysOverdue; updated = true; }
                 }
             });
-            
-            // Cập nhật cho công nợ không phải thuốc
-            overdueNonDrugs.forEach(item => {
-                if (!item.isPaid && item.originalPaymentDue) {
-                    const paymentDueDate = new Date(item.originalPaymentDue);
-                    const newDaysOverdue = Math.floor((currentDate - paymentDueDate) / oneDayMs);
-                    if (newDaysOverdue !== item.daysOverdue) {
-                        item.daysOverdue = newDaysOverdue;
-                        updated = true;
-                        item.debtAmount = formatCurrency(item.originalDebtAmount);
-                    }
-                }
-            });
-            
-            if (updated) {
-                // Tự động lưu lên Firebase khi cập nhật toàn bộ
-                saveDataToFirebase(true); 
-                displayResults(overdueDrugs, overdueNonDrugs);
-                showStatus('Đã cập nhật số ngày quá hạn cho tất cả công nợ và lưu lên Cloud.', 'success');
-            } else {
-                showStatus('Không có thay đổi nào về số ngày quá hạn.', 'info');
-            }
+            if (updated) { saveDataToFirebase(true); displayResults(overdueDrugs, overdueNonDrugs); showStatus('Đã cập nhật số ngày quá hạn.', 'success'); }
+            else showStatus('Không có thay đổi nào.', 'info');
         }
         
         function exportToExcel(type, fileName) {
-            let data = [];
-            
-            if (type === 'drugs') {
-                data = overdueDrugs;
-            } else {
-                data = overdueNonDrugs;
-            }
-            
-            if (data.length === 0) {
-                showStatus('Không có dữ liệu để xuất file Excel.', 'error');
-                return;
-            }
-            
-            const excelData = [
-                ['STT', 'Mã HD', 'Mã DH', 'Tên khách hàng', 'Ngày thanh toán', 'Số tiền nợ', 'Số ngày quá hạn', 'Trạng thái']
-            ];
-            
-            data.forEach((item, index) => {
-                excelData.push([
-                    index + 1,
-                    item.invoice || '',
-                    item.orderCode || '',
-                    item.customerName || '',
-                    item.paymentDue || '',
-                    // Sử dụng originalDebtAmount (số thô) cho Excel
-                    item.originalDebtAmount || '', 
-                    item.daysOverdue || '',
-                    item.isPaid ? 'Đã thanh toán' : 'Chưa thanh toán'
-                ]);
-            });
-            
-            const ws = XLSX.utils.aoa_to_sheet(excelData);
-            const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, 'Công nợ');
-            
+            const data = type === 'drugs' ? overdueDrugs : overdueNonDrugs;
+            if (data.length === 0) { showStatus('Không có dữ liệu để xuất file Excel.', 'error'); return; }
+            const excelData = [['STT', 'Mã HD', 'Mã DH', 'Tên khách hàng', 'Ngày thanh toán', 'Số tiền nợ', 'Số ngày quá hạn', 'Trạng thái']];
+            data.forEach((item, index) => excelData.push([index + 1, item.invoice, item.orderCode, item.customerName, item.paymentDue, item.originalDebtAmount, item.daysOverdue, item.isPaid ? 'Đã thanh toán' : 'Chưa thanh toán']));
+            const ws = XLSX.utils.aoa_to_sheet(excelData); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Cong_no');
             XLSX.writeFile(wb, `${fileName}_${new Date().toISOString().split('T')[0]}.xlsx`);
-            
             showStatus(`Đã xuất file ${fileName}.xlsx thành công!`, 'success');
         }
+        
+        // Popup auto logic helpers
+        function startPopupChecker() {
+            if (popupCheckInterval) clearInterval(popupCheckInterval);
+            checkAutoPopup();
+            popupCheckInterval = setInterval(checkAutoPopup, 60000);
+        }
+        function checkAutoPopup() {
+            const now = new Date();
+            const lastRead = localStorage.getItem('lastReportRead');
+            if (lastRead === now.toDateString()) return;
+            if (!autoPopupConfig.targetWeekdays.includes(now.getDay())) return;
+            const isTargetTime = autoPopupConfig.openTimes.some(time => time.hour === now.getHours() && time.minute === now.getMinutes());
+            if (isTargetTime) showReportPopup();
+        }
+        function showReportPopup() {
+            if ((overdueDrugs.length === 0 && overdueNonDrugs.length === 0) && orderData && debtData) analyzeDebt(false);
+            displayScheduleTable('schedule-drugs-table', overdueDrugs, 'drugs');
+            displayScheduleTable('schedule-non-drugs-table', overdueNonDrugs, 'non-drugs');
+            updateSummaryInfo();
+            reportPopup.style.display = 'flex';
+        }
+        function updateSummaryInfo() {
+            const count = (arr) => arr.length; const paid = (arr) => arr.filter(i => i.isPaid).length;
+            document.getElementById('drugs-summary').innerHTML = `📊 Tổng: ${count(overdueDrugs)} | ✅ Đã TT: ${paid(overdueDrugs)} | ⚠️ Còn nợ: ${count(overdueDrugs) - paid(overdueDrugs)}`;
+            document.getElementById('non-drugs-summary').innerHTML = `📊 Tổng: ${count(overdueNonDrugs)} | ✅ Đã TT: ${paid(overdueNonDrugs)} | ⚠️ Còn nợ: ${count(overdueNonDrugs) - paid(overdueNonDrugs)}`;
+        }
+        function displayScheduleTable(id, data, type) {
+            const el = document.getElementById(id);
+            if (data.length === 0) { el.innerHTML = `<div style="text-align: center; padding: 40px; color: #666;"><h3>🎉 KHÔNG CÓ CÔNG NỢ</h3></div>`; return; }
+            let h = `<table class="schedule-table"><thead><tr><th>STT</th><th>MÃ HD</th><th>KHÁCH HÀNG</th><th>HẠN TT</th><th>SỐ TIỀN</th><th>TRẠNG THÁI</th></tr></thead><tbody>`;
+            data.forEach((item, i) => {
+                h += `<tr class="${item.isPaid ? 'paid-row' : ''}"><td>${i+1}</td><td><strong>${item.invoice}</strong></td><td>${item.customerName}</td><td>${item.paymentDue}</td><td style="text-align:right">${item.debtAmount}</td><td>${item.isPaid ? '✅' : '❌'}</td></tr>`;
+            });
+            el.innerHTML = h + `</tbody></table>`;
+        }
     });
-    
-    // Global functions for event handlers (cần được giữ lại)
+
     window.togglePaidStatus = function(id, isPaid, type) {
         let dataArray = type === 'drugs' ? overdueDrugs : overdueNonDrugs;
         const item = dataArray.find(item => item.id === id);
-        
         if (item) {
             item.isPaid = isPaid;
             const row = document.getElementById(`row-${id}`);
-            if (row) {
-                if (isPaid) {
-                    row.classList.add('paid-row');
-                    row.classList.remove('overdue');
-                } else {
-                    row.classList.remove('paid-row');
-                    row.classList.add('overdue');
-                }
-            }
-            
-            // Tự động lưu lên Firebase khi thay đổi trạng thái thanh toán
-            window.saveDataToFirebase(true); 
+            if (row) isPaid ? (row.classList.add('paid-row'), row.classList.remove('overdue')) : (row.classList.remove('paid-row'), row.classList.add('overdue'));
+            window.saveDataToFirebase(true);
         }
     };
-    
     window.updateRow = function(id, type) {
         let dataArray = type === 'drugs' ? overdueDrugs : overdueNonDrugs;
-        const itemIndex = dataArray.findIndex(item => item.id === id);
-        
-        if (itemIndex !== -1) {
-            // Xóa khỏi mảng
-            dataArray.splice(itemIndex, 1);
-            // Tự động lưu lên Firebase khi xóa dòng
-            window.saveDataToFirebase(true); 
-            
-            // Xóa khỏi DOM (cách nhanh nhất)
-            const row = document.getElementById(`row-${id}`);
-            if(row) row.remove();
-        }
+        const idx = dataArray.findIndex(i => i.id === id);
+        if (idx !== -1) { dataArray.splice(idx, 1); window.saveDataToFirebase(true); document.getElementById(`row-${id}`).remove(); }
     };
-    
-    // Hàm lưu toàn cục (Đã chỉnh sửa để yêu cầu flag forceCloudSave)
-    window.saveDataToFirebase = async function(forceCloudSave = false) {
-        const dataToSave = {
-            orderData: orderData,
-            debtData: debtData,
-            overdueDrugs: overdueDrugs,
-            overdueNonDrugs: overdueNonDrugs,
-            lastUpdated: new Date().toISOString()
-        };
-        
-        // 1. Luôn lưu vào Local Storage
-        localStorage.setItem('congno_data', JSON.stringify(dataToSave));
-        
-        // 2. Lưu lên Firebase CHỈ KHI được gọi tường minh (forceCloudSave = true)
-        if (db && forceCloudSave) {
-            try {
-                // SỬ DỤNG RTDB ref().set()
-                await db.ref('appData/currentData').set(dataToSave);
-                console.log('Dữ liệu đã lưu lên Realtime Database (Global) thành công');
-            } catch (error) {
-                console.error('Lỗi khi lưu dữ liệu lên Realtime Database (Global):', error);
-                // Lỗi ghi vào console
-            }
-        } else {
-             console.log('Đã lưu vào Local Storage (Global). Bỏ qua Cloud.');
-        }
-    };
-</script>
+   </script>
 </body>
 </html>
