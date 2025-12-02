@@ -901,6 +901,7 @@
     const invoiceIndex = 3;
     const debtAmountDebtIndex = 5;
     const paymentDueDebtIndex = 6;
+    // const notesOrderIndex = 16; // Giữ nguyên, sẽ dùng header.indexOf('Ghi chú')
 
     document.addEventListener('DOMContentLoaded', function() {
         const fileOrderInput = document.getElementById('file-order');
@@ -1305,6 +1306,7 @@
                 try {
                     const data = new Uint8Array(e.target.result);
                     const workbook = XLSX.read(data, { type: 'array' });
+                    // Đọc tất cả các hàng, bao gồm tiêu đề
                     const jsonData = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]], { header: 1 });
                     
                     if (type === 'order') { orderData = jsonData; updateFileStatus('order-file-status', file.name, true); }
@@ -1340,6 +1342,7 @@
                 const paymentDueOrderIndex = orderHeaders.indexOf('Hạn thanh toán');
                 const isDrugIndex = orderHeaders.indexOf('Thuốc?');
                 const debtAmountOrderIndex = orderHeaders.indexOf('Số tiền nợ');
+                const notesOrderIndex = orderHeaders.indexOf('Ghi chú'); // THÊM: Chỉ mục cột Ghi chú
                 
                 const connectionMap = createConnectionMap(orderData, debtData, paymentDueOrderIndex, orderCodeIndex);
                 
@@ -1367,6 +1370,7 @@
                                     paymentDue: formatDate(paymentDueDate),
                                     originalDebtAmount: debtRow[debtAmountDebtIndex] || matchingOrder[debtAmountOrderIndex],
                                     debtAmount: formatCurrency(debtRow[debtAmountDebtIndex] || matchingOrder[debtAmountOrderIndex]),
+                                    notes: notesOrderIndex !== -1 ? matchingOrder[notesOrderIndex] : '', // THÊM: Ghi chú
                                     daysOverdue: Math.floor((currentDate - paymentDueDate) / oneDayMs),
                                     isPaid: false,
                                     originalPaymentDue: paymentDueDate.getTime()
@@ -1467,10 +1471,12 @@
             if (data.length === 0) {
                 container.innerHTML = `<p>Không có công nợ ${type === 'drugs' ? 'thuốc' : 'không phải thuốc'} nào quá hạn.</p>`; return;
             }
-            let html = `<table><thead><tr><th>STT</th><th>Mã HD</th><th>Mã DH</th><th>Tên khách hàng</th><th>Ngày thanh toán</th><th>Số tiền nợ</th><th>Số ngày quá hạn</th><th class="checkbox-cell">Đã thanh toán</th><th>Thao tác</th></tr></thead><tbody>`;
+            // ĐÃ CẬP NHẬT: Thêm cột Ghi chú
+            let html = `<table><thead><tr><th>STT</th><th>Mã HD</th><th>Mã DH</th><th>Tên khách hàng</th><th>Ngày thanh toán</th><th>Số tiền nợ</th><th>Ghi chú</th><th>Số ngày quá hạn</th><th class="checkbox-cell">Đã thanh toán</th><th>Thao tác</th></tr></thead><tbody>`;
             data.forEach((item, index) => {
                 const rowClass = item.isPaid ? 'paid-row' : 'overdue';
-                html += `<tr class="${rowClass}" id="row-${item.id}"><td>${index + 1}</td><td>${item.invoice || 'N/A'}</td><td>${item.orderCode || 'N/A'}</td><td>${item.customerName || 'N/A'}</td><td>${item.paymentDue || 'N/A'}</td><td>${item.debtAmount || 'N/A'}</td><td>${item.daysOverdue || 'N/A'}</td><td class="checkbox-cell"><input type="checkbox" ${item.isPaid ? 'checked' : ''} onchange="togglePaidStatus('${item.id}', this.checked, '${type}')"></td><td><button class="update-btn" onclick="updateRow('${item.id}', '${type}')">Cập nhật</button></td></tr>`;
+                // ĐÃ CẬP NHẬT: Thêm item.notes
+                html += `<tr class="${rowClass}" id="row-${item.id}"><td>${index + 1}</td><td>${item.invoice || 'N/A'}</td><td>${item.orderCode || 'N/A'}</td><td>${item.customerName || 'N/A'}</td><td>${item.paymentDue || 'N/A'}</td><td>${item.debtAmount || 'N/A'}</td><td>${item.notes || ''}</td><td>${item.daysOverdue || 'N/A'}</td><td class="checkbox-cell"><input type="checkbox" ${item.isPaid ? 'checked' : ''} onchange="togglePaidStatus('${item.id}', this.checked, '${type}')"></td><td><button class="update-btn" onclick="updateRow('${item.id}', '${type}')">Cập nhật</button></td></tr>`;
             });
             html += `</tbody></table><p><strong>Tổng số: ${data.length} công nợ ${type === 'drugs' ? 'thuốc' : 'không phải thuốc'}</strong></p>`;
             container.innerHTML = html;
@@ -1491,8 +1497,19 @@
         function exportToExcel(type, fileName) {
             const data = type === 'drugs' ? overdueDrugs : overdueNonDrugs;
             if (data.length === 0) { showStatus('Không có dữ liệu để xuất file Excel.', 'error'); return; }
-            const excelData = [['STT', 'Mã HD', 'Mã DH', 'Tên khách hàng', 'Ngày thanh toán', 'Số tiền nợ', 'Số ngày quá hạn', 'Trạng thái']];
-            data.forEach((item, index) => excelData.push([index + 1, item.invoice, item.orderCode, item.customerName, item.paymentDue, item.originalDebtAmount, item.daysOverdue, item.isPaid ? 'Đã thanh toán' : 'Chưa thanh toán']));
+            // ĐÃ CẬP NHẬT: Thêm cột Ghi chú
+            const excelData = [['STT', 'Mã HD', 'Mã DH', 'Tên khách hàng', 'Ngày thanh toán', 'Số tiền nợ', 'Ghi chú', 'Số ngày quá hạn', 'Trạng thái']];
+            data.forEach((item, index) => excelData.push([
+                index + 1, 
+                item.invoice, 
+                item.orderCode, 
+                item.customerName, 
+                item.paymentDue, 
+                item.originalDebtAmount, 
+                item.notes, // THÊM: Ghi chú
+                item.daysOverdue, 
+                item.isPaid ? 'Đã thanh toán' : 'Chưa thanh toán'
+            ]));
             const ws = XLSX.utils.aoa_to_sheet(excelData); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Cong_no');
             XLSX.writeFile(wb, `${fileName}_${new Date().toISOString().split('T')[0]}.xlsx`);
             showStatus(`Đã xuất file ${fileName}.xlsx thành công!`, 'success');
